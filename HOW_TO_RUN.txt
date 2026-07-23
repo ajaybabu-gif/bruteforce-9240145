@@ -1,0 +1,115 @@
+# 🛡️ SecureGuard — Brute Force Detection Project
+
+## ✅ How to Run This Project (Step by Step)
+
+---
+
+### STEP 1 — Install Python
+Make sure Python 3.8+ is installed.
+Check: open terminal and type:
+    python --version
+
+Download from: https://www.python.org/downloads/
+
+---
+
+### STEP 2 — Extract the ZIP file
+Extract the zip to a folder, e.g.:
+    C:\Users\YourName\Desktop\bruteforce_project\
+
+---
+
+### STEP 3 — Open Terminal / Command Prompt
+On Windows: press Win+R → type cmd → Enter
+On Mac/Linux: open Terminal
+
+Navigate to the project folder:
+    cd Desktop/bruteforce_project
+
+---
+
+### STEP 4 — Install required libraries
+Run this command:
+    pip install -r requirements.txt
+
+---
+
+### STEP 5 — Run the app
+    python app.py
+
+You will see:
+    * Running on http://127.0.0.1:5000
+
+---
+
+### STEP 6 — Open in browser
+Go to: http://127.0.0.1:5000
+
+---
+
+## 📄 Pages in the project
+
+| URL                         | Page              |
+|-----------------------------|-------------------|
+| http://127.0.0.1:5000/register | Create account |
+| http://127.0.0.1:5000/login    | Login page     |
+| http://127.0.0.1:5000/dashboard| User dashboard |
+| http://127.0.0.1:5000/admin    | Admin panel    |
+
+---
+
+## 🧪 How to test brute force detection
+
+1. Go to /register → create an account
+2. Go to /login → enter WRONG password 3 times
+3. Go to /admin → you will see the alert!
+4. Click "Block IP" or "Allow (real user)"
+
+---
+
+## 📁 Project Structure
+
+    bruteforce_project/
+    ├── app.py                  ← Main Python file (all logic)
+    ├── requirements.txt        ← Libraries to install
+    ├── users.db                ← SQLite database (auto-created)
+    └── templates/
+        ├── base.html           ← Base layout with CSS
+        ├── login.html          ← Login page
+        ├── register.html       ← Register page
+        ├── dashboard.html      ← User dashboard
+        ├── admin.html          ← Admin panel
+        └── blocked.html        ← Blocked IP page
+
+---
+
+## 🔧 Tech Stack
+
+- Backend : Python + Flask
+- Database: SQLite (built-in, no setup needed)
+- Frontend: HTML + CSS (custom dark theme)
+- Charts  : Chart.js
+- Icons   : Font Awesome
+
+---
+
+## 🚀 Free Hosting (to go live)
+
+1. Create account at https://render.com
+2. Upload your project to GitHub
+3. Connect GitHub to Render
+4. Set start command: python app.py
+5. Done! Your site is live for free.
+
+---
+
+## ❓ Common issues
+
+Problem: "pip not found"
+Fix: try "pip3 install -r requirements.txt"
+
+Problem: "flask not found"
+Fix: pip install flask
+
+Problem: Port already in use
+Fix: change app.run(port=5001) in app.py

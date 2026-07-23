@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SecureGuard{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary:   #6C63FF;
+      --primary-d: #5A52E0;
+      --secondary: #FF6584;
+      --accent:    #43E97B;
+      --dark:      #0F0E17;
+      --dark2:     #1A1830;
+      --dark3:     #252340;
+      --card:      #1E1C35;
+      --border:    rgba(108,99,255,.25);
+      --text:      #E8E6FF;
+      --muted:     #9896B8;
+      --danger:    #FF4D6D;
+      --warning:   #FFB703;
+      --success:   #43E97B;
+      --info:      #4CC9F0;
+      --radius:    14px;
+      --shadow:    0 8px 32px rgba(0,0,0,.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(108,99,255,.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(255,101,132,.1) 0%, transparent 50%);
+    }
+    h1,h2,h3,h4 { font-family: 'Space Grotesk', sans-serif; }
+
+    /* ── Flash messages ── */
+    .flash-box { padding: 12px 20px; border-radius: 10px; margin-bottom: 16px;
+                 font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+    .flash-box.error   { background: rgba(255,77,109,.15); border: 1px solid rgba(255,77,109,.4); color: #FF8FAB; }
+    .flash-box.success { background: rgba(67,233,123,.12); border: 1px solid rgba(67,233,123,.4); color: #43E97B; }
+    .flash-box.warning { background: rgba(255,183,3,.12);  border: 1px solid rgba(255,183,3,.4);  color: #FFB703; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px;
+           border-radius: 10px; border: none; cursor: pointer; font-size: 14px;
+           font-weight: 600; font-family: 'Inter', sans-serif; transition: all .2s; text-decoration: none; }
+    .btn-primary  { background: linear-gradient(135deg, var(--primary), var(--primary-d));
+                    color: #fff; box-shadow: 0 4px 18px rgba(108,99,255,.4); }
+    .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108,99,255,.5); }
+    .btn-danger   { background: linear-gradient(135deg, #FF4D6D, #c9184a); color: #fff; }
+    .btn-danger:hover   { transform: translateY(-2px); }
+    .btn-success  { background: linear-gradient(135deg, #43E97B, #1aad52); color: #0F0E17; }
+    .btn-success:hover  { transform: translateY(-2px); }
+    .btn-outline  { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-outline:hover  { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+    .btn-full { width: 100%; justify-content: center; padding: 14px; font-size: 15px; }
+
+    /* ── Navbar ── */
+    nav {
+      background: rgba(30,28,53,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700;
+                 background: linear-gradient(135deg, var(--primary), var(--secondary));
+                 -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-brand i { -webkit-text-fill-color: unset; color: var(--primary); margin-right: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px;
+                   padding: 6px 12px; border-radius: 8px; transition: all .2s; }
+    .nav-links a:hover { color: var(--text); background: rgba(108,99,255,.15); }
+
+    /* ── Cards ── */
+    .card { background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+
+    /* ── Badge ── */
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+             border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-danger  { background: rgba(255,77,109,.15); color: #FF8FAB; border: 1px solid rgba(255,77,109,.3); }
+    .badge-success { background: rgba(67,233,123,.12); color: #43E97B; border: 1px solid rgba(67,233,123,.3); }
+    .badge-warning { background: rgba(255,183,3,.12);  color: #FFB703; border: 1px solid rgba(255,183,3,.3); }
+    .badge-info    { background: rgba(76,201,240,.12); color: #4CC9F0; border: 1px solid rgba(76,201,240,.3); }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600;
+         text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+         border-bottom: 1px solid var(--border); }
+    td { padding: 12px 16px; border-bottom: 1px solid rgba(108,99,255,.08); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(108,99,255,.05); }
+
+    /* ── Forms ── */
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--muted);
+            margin-bottom: 7px; }
+    input[type=text], input[type=email], input[type=password] {
+      width: 100%; padding: 12px 16px; background: rgba(255,255,255,.05);
+      border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+      font-size: 14px; font-family: 'Inter', sans-serif; transition: border-color .2s; }
+    input:focus { outline: none; border-color: var(--primary);
+                  box-shadow: 0 0 0 3px rgba(108,99,255,.2); }
+    input::placeholder { color: rgba(152,150,184,.5); }
+    .input-icon { position: relative; }
+    .input-icon i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+                    color: var(--muted); font-size: 14px; }
+    .input-icon input { padding-left: 42px; }
+
+    /* ── Stat cards ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border);
+                 border-radius: var(--radius); padding: 24px; text-align: center; }
+    .stat-num  { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; }
+    .stat-label{ font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Page wrapper ── */
+    .page-wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+    .page-title { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .page-sub   { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+    /* ── Alert item ── */
+    .alert-item { background: rgba(255,77,109,.07); border: 1px solid rgba(255,77,109,.2);
+                  border-radius: 12px; padding: 20px 24px; margin-bottom: 14px;
+                  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .alert-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .alert-ip   { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: var(--danger); }
+    .alert-actions { display: flex; gap: 10px; }
+
+    /* ── Divider ── */
+    .section-title { font-size: 16px; font-weight: 600; margin-bottom: 16px;
+                     padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark2); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% if session.get('user_id') or request.endpoint == 'admin' %}
+  <nav>
+    <span class="nav-brand"><i class="fas fa-shield-halved"></i>SecureGuard</span>
+    <div class="nav-links">
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="{{ url_for('admin') }}"><i class="fas fa-cog"></i> Admin</a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      {% else %}
+        <a href="{{ url_for('admin') }}"><i class="fas fa-cog"></i> Admin</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="max-width:1200px;margin:16px auto;padding:0 24px;">
+        {% for cat, msg in messages %}
+          <div class="flash-box {{ cat }}">
+            <i class="fas fa-{% if cat=='error' %}circle-xmark{% elif cat=='success' %}circle-check{% else %}triangle-exclamation{% endif %}"></i>
+            {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>

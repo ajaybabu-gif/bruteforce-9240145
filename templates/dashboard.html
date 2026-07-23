@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – SecureGuard{% endblock %}
+{% block extra_css %}
+<style>
+  .hero {
+    background: linear-gradient(135deg, rgba(108,99,255,.2), rgba(255,101,132,.1));
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 40px; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  }
+  .hero-avatar {
+    width: 80px; height: 80px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 700; color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    flex-shrink: 0;
+  }
+  .hero-text h2 { font-size: 28px; font-weight: 700; }
+  .hero-text p  { color: var(--muted); margin-top: 6px; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    transition: border-color .2s, transform .2s;
+  }
+  .feature-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+  .feature-icon {
+    width: 48px; height: 48px; border-radius: 12px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .feature-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .feature-card p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .online-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+                background: var(--success); margin-right: 6px; animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="hero">
+    <div class="hero-avatar">{{ user.username[0].upper() }}</div>
+    <div class="hero-text">
+      <h2>Hello, {{ user.username }}! 👋</h2>
+      <p><span class="online-dot"></span>You are securely logged in &nbsp;·&nbsp; Account since {{ user.created_at.strftime('%b %d, %Y') }}</p>
+    </div>
+    <div style="margin-left:auto">
+      <a href="{{ url_for('logout') }}" class="btn btn-outline">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+    </div>
+  </div>
+
+  <div class="page-title">Your Dashboard</div>
+  <div class="page-sub">Everything about your account in one place.</div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(108,99,255,.15)">
+        <i class="fas fa-shield-halved" style="color:var(--primary)"></i>
+      </div>
+      <h3>Brute Force Protection</h3>
+      <p>Your account is protected. Any suspicious login attempt triggers an immediate admin alert.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(67,233,123,.12)">
+        <i class="fas fa-lock" style="color:var(--success)"></i>
+      </div>
+      <h3>Password Hashing</h3>
+      <p>Your password is stored as an encrypted hash using bcrypt — never in plain text.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(76,201,240,.12)">
+        <i class="fas fa-network-wired" style="color:var(--info)"></i>
+      </div>
+      <h3>IP Monitoring</h3>
+      <p>Every login attempt is logged with IP address and timestamp for security audits.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,183,3,.12)">
+        <i class="fas fa-bell" style="color:var(--warning)"></i>
+      </div>
+      <h3>Real-time Alerts</h3>
+      <p>Admin receives instant alerts when 3 or more failed login attempts are detected.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:28px; text-align:center;">
+    <a href="{{ url_for('admin') }}" class="btn btn-primary">
+      <i class="fas fa-cog"></i> Go to Admin Panel
+    </a>
+  </div>
+</div>
+{% endblock %}

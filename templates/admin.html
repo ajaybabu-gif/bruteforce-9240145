@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel – SecureGuard{% endblock %}
+{% block extra_css %}
+<style>
+  .tabs { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+  .tab  { padding:9px 20px; border-radius:10px; border:1px solid var(--border);
+          background:transparent; color:var(--muted); cursor:pointer; font-size:13px;
+          font-weight:500; font-family:'Inter',sans-serif; transition:all .2s; }
+  .tab.active, .tab:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+  .empty-state { text-align:center; padding:48px; color:var(--muted); }
+  .empty-state i { font-size:40px; margin-bottom:14px; display:block; }
+  .chart-wrap { background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+                padding:24px; margin-bottom:24px; }
+  .chart-wrap h3 { font-size:15px; font-weight:600; margin-bottom:20px; }
+  canvas { max-height:220px; }
+  .log-success td:first-child { border-left:3px solid var(--success); }
+  .log-fail    td:first-child { border-left:3px solid var(--danger); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px;">
+    <div>
+      <div class="page-title"><i class="fas fa-shield-halved" style="color:var(--primary)"></i> Admin Panel</div>
+      <div class="page-sub">Monitor, review, and manage brute-force threats in real time.</div>
+    </div>
+    <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">
+      <i class="fas fa-arrow-left"></i> Back to site
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" style="margin-bottom:28px;">
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--primary)">{{ total_users }}</div>
+      <div class="stat-label"><i class="fas fa-users"></i> Total Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--danger)">{{ total_alerts }}</div>
+      <div class="stat-label"><i class="fas fa-bell"></i> All Alerts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--warning)">{{ total_blocked }}</div>
+      <div class="stat-label"><i class="fas fa-ban"></i> Blocked IPs</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--success)">{{ total_logins }}</div>
+      <div class="stat-label"><i class="fas fa-check-circle"></i> Successful Logins</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-wrap">
+    <h3><i class="fas fa-chart-line" style="color:var(--primary)"></i> Failed Login Attempts (last 7 days)</h3>
+    <canvas id="failChart"></canvas>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('alerts')">
+      <i class="fas fa-triangle-exclamation"></i> Active Alerts
+      {% if alerts %}<span style="background:var(--danger);color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;margin-left:6px;">{{ alerts|length }}</span>{% endif %}
+    </button>
+    <button class="tab" onclick="showTab('blocked')">
+      <i class="fas fa-ban"></i> Blocked IPs
+    </button>
+    <button class="tab" onclick="showTab('logs')">
+      <i class="fas fa-list"></i> Login Logs
+    </button>
+  </div>
+
+  <!-- Alerts tab -->
+  <div class="tab-panel active" id="tab-alerts">
+    {% if alerts %}
+      {% for alert in alerts %}
+      <div class="alert-item">
+        <div class="alert-meta">
+          <div>
+            <div class="alert-ip"><i class="fas fa-network-wired"></i> {{ alert.ip_address }}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+              User tried: <strong style="color:var(--text)">{{ alert.username }}</strong> &nbsp;·&nbsp;
+              <span class="badge badge-danger"><i class="fas fa-xmark"></i> {{ alert.attempts }} failures</span> &nbsp;·&nbsp;
+              {{ alert.timestamp.strftime('%b %d, %Y %H:%M') }}
+            </div>
+          </div>
+        </div>
+        <div class="alert-actions">
+          <form method="POST" action="{{ url_for('allow_ip', alert_id=alert.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-success btn-sm">
+              <i class="fas fa-check"></i> Allow (real user)
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('block_ip', alert_id=alert.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-danger btn-sm">
+              <i class="fas fa-ban"></i> Block IP
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card empty-state">
+        <i class="fas fa-shield-check" style="color:var(--success)"></i>
+        No active alerts. Your system is secure!
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Blocked IPs tab -->
+  <div class="tab-panel" id="tab-blocked">
+    {% if blocked_ips %}
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>IP Address</th><th>Reason</th><th>Blocked At</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for b in blocked_ips %}
+            <tr>
+              <td><span class="badge badge-danger">{{ b.ip_address }}</span></td>
+              <td style="color:var(--muted)">{{ b.reason }}</td>
+              <td style="color:var(--muted)">{{ b.blocked_at.strftime('%b %d, %Y %H:%M') }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('unblock_ip', block_id=b.id) }}" style="display:inline">
+                  <button class="btn btn-outline btn-sm"><i class="fas fa-unlock"></i> Unblock</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+      <div class="card empty-state">
+        <i class="fas fa-list-check" style="color:var(--info)"></i>
+        No IPs are currently blocked.
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Logs tab -->
+  <div class="tab-panel" id="tab-logs">
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>IP Address</th><th>Username</th><th>Status</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+            <tr class="{{ 'log-success' if log.success else 'log-fail' }}">
+              <td><code style="font-size:12px;color:var(--info)">{{ log.ip_address }}</code></td>
+              <td>{{ log.username }}</td>
+              <td>
+                {% if log.success %}
+                  <span class="badge badge-success"><i class="fas fa-check"></i> Success</span>
+                {% else %}
+                  <span class="badge badge-danger"><i class="fas fa-xmark"></i> Failed</span>
+                {% endif %}
+              </td>
+              <td style="color:var(--muted)">{{ log.timestamp.strftime('%b %d %H:%M:%S') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.closest('.tab').classList.add('active');
+}
+
+fetch('/admin/stats').then(r=>r.json()).then(data=>{
+  new Chart(document.getElementById('failChart'), {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'Failed attempts',
+        data: data.data,
+        backgroundColor: 'rgba(255,77,109,.4)',
+        borderColor: '#FF4D6D',
+        borderWidth: 2,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#9896B8', font: { family: 'Inter' } } } },
+      scales: {
+        x: { ticks: { color: '#9896B8' }, grid: { color: 'rgba(108,99,255,.08)' } },
+        y: { ticks: { color: '#9896B8', stepSize: 1 }, grid: { color: 'rgba(108,99,255,.08)' }, beginAtZero: true }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}
